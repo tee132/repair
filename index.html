@@ -341,7 +341,7 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
     dofin: function () { var d = S.d, y = d.has === 'y'; submit('finish', { job: S.job, cost: y ? num(d.cost) : 0, no_tax: y && !!d.cash, seller: y ? d.seller || '' : '', invoice_no: y && !d.cash ? d.inv : '', reason: d.reason || '', photos: ids('ph'), invoice_photos: y ? ids('iph') : [] }, (d.ph || []).concat(y && d.iph || []), S.job); },
     stats: function () { go('stats'); call({ do: 'stats' }).then(function (r) { S.stats = r; if (S.view === 'stats') draw(); }).catch(function () { toast('เน็ตช้า ลองอีกทีนะ'); }); },
     zoom: function (v) { if (!IMG[v]) return; var b = document.createElement('button'); b.id = 'zoom'; b.setAttribute('aria-label', 'ปิดรูป'); b.style.backgroundImage = 'url(' + IMG[v] + ')'; b.onclick = function () { b.remove(); }; document.body.appendChild(b); b.focus(); },
-    role: function (v) { S.d = {}; submit('role', { emp: S.person, role: v }).then(A.stats); },
+    role: function (v) { S.stats.people.forEach(function (p) { if (p[0] === S.person) p[2] = v; }); S.d = {}; submit('role', { emp: S.person, role: v }).then(A.stats); },
     okmsg: function () { S.msg = ''; }, retry: function () { run(); }
   };
 
@@ -367,8 +367,8 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
     if (i.id === 'as') { as = i.value === HOME.real ? '' : i.value; keep('as', as); JOB = {}; S.d = {}; S.view = 'home'; S.stats = null; refresh(true); return; }
     if (i.type === 'date') return draw();
     if (i.id === 'person') { S.person = i.value; return draw(); }
-    if (i.dataset.zone) { S.d = {}; submit('set', { key: 'zone', emp: i.dataset.zone, value: i.value }).then(A.stats); return; }
-    if (i.dataset.set) { var v = i.type === 'checkbox' ? i.checked : num(i.value); S.d = {}; submit('set', { key: i.dataset.set, value: v }).then(A.stats); return; }
+    if (i.dataset.zone) { S.stats.zones.forEach(function (z) { if (z[0] === i.dataset.zone) z[2] = i.value; }); S.d = {}; submit('set', { key: 'zone', emp: i.dataset.zone, value: i.value }).then(A.stats); return; }
+    if (i.dataset.set) { var v = i.type === 'checkbox' ? i.checked : num(i.value); S.stats.settings[i.dataset.set] = v === null ? '' : v; S.d = {}; submit('set', { key: i.dataset.set, value: v }).then(A.stats); return; }
     var k = i.dataset.photo; if (!k || !i.files[0]) return;
     var d = S.d; busy(1);
     shrink(i.files[0]).then(function (b64) { var p = { id: uuid(), b64: b64 }; (d[k] = d[k] || []).push(p); sendPhoto(p).then(function () {}, function () {}).then(function () { if (S.d === d && !sending) { var s = document.querySelector('[data-st="' + p.id + '"]'); if (s) p.done ? s.remove() : s.textContent = 'รอส่ง'; keepDraft(); } }); draw(); }, function () { toast('รูปนี้เปิดไม่ได้ ถ่ายใหม่นะ'); }).then(function () { busy(-1); });
