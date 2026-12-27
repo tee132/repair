@@ -104,7 +104,7 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
       return r;
     }).finally(function () { busy(-1); });
   }
-  function setHome(h) { HOME = h; keep('home', JSON.stringify({ as: as, h: h })); }
+  function setHome(h) { HOME = h; S.off = false; keep('home', JSON.stringify({ as: as, h: h })); }
   function refresh(loud) {
     return call({ do: 'home' }).then(function (r) {
       if (!r.ok) { S.stop = r.msg; if (!r.unknown && as) { as = ''; keep('as', ''); } draw(); return; }
