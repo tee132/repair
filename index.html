@@ -66,7 +66,7 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
   var HOME = null, JOB = {}, IMG = {}, QUEUE = [], BUSY = 0, sending = false, S = { view: 'home', job: null, d: {}, filt: 'open', msg: '' }, as = '';
   var MON = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
   var SEV = { d: ['อันตราย', 'ไฟช็อต ควัน แก๊สรั่ว น้ำท่วมใกล้ปลั๊ก', '🚨'], n: ['ขายไม่ได้', 'เครื่องหลักเสีย เปิดขายไม่ได้', '⛔'], s: ['ยังขายได้', 'มีเสียงดัง รั่วนิดหน่อย แต่ใช้งานได้', '🟡'] };
-  var KIND = { coffee: ['☕', 'เครื่องชงกาแฟ'], cold: ['❄️', 'ตู้เย็น ตู้แช่'], ice: ['🧊', 'เครื่องน้ำแข็ง'], air: ['🌬️', 'แอร์'], fry: ['🍳', 'เตา เครื่องครัว'], light: ['💡', 'ไฟฟ้า หลอดไฟ'], water: ['🚰', 'น้ำ ท่อ ปั๊มน้ำ'], pump: ['⛽', 'หัวจ่ายน้ำมัน'], pos: ['🧾', 'เครื่องขาย POS'], build: ['🚪', 'ประตู อาคาร'], etc: ['🔧', 'อย่างอื่น'] };
+  var KIND = { ice: ['🧊', /น้ำแข็ง/], coffee: ['☕', /กาแฟ|หัวชง|เครื่องชง|เครื่องบด/], air: ['🌬️', /แอร์|พัดลม|ดูดอากาศ/], cold: ['❄️', /ตู้เย็น|ตู้แช่|ฟรีซ|ตู้เค้ก/], pump: ['⛽', /หัวจ่าย|ตู้จ่าย/], pos: ['🧾', /pos|เครื่องขาย|คอม|ปริ้น|พิมพ์|จอ/i], fry: ['🍳', /เตา|ไมโครเวฟ|ทอด|แก๊ส/], light: ['💡', /ไฟ|ปลั๊ก|หลอด/], water: ['🚰', /น้ำ|ท่อ|ก๊อก|ปั๊ม/], build: ['🚪', /ประตู|หลังคา|กระจก|พื้น|ผนัง|ฝ้า/], etc: ['🔧'] };
   var STEPS = ['แจ้ง', 'เลือกช่าง', 'ซ่อม', 'ร้านยืนยัน'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function baht(n) { return Number(n).toLocaleString('en-US') + ' บาท'; }
@@ -217,16 +217,14 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
         if (!d.town) return ['ของเสียอยู่ที่ไหน', b + '<div class="grid two">' + Object.keys(towns).sort(function (x, y) { return x.localeCompare(y, 'th'); }).map(function (t) { return '<button class="tile" data-a="town" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>', ''];
         return ['ส่วนไหนของ ' + d.town, b + '<div class="grid two">' + towns[d.town].map(function (s) { return '<button class="tile" data-a="site" data-v="' + s[0] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>', ''];
       }
-      var m = HOME.machines.filter(function (x) { return x[1] === d.site; });
-      return ['อะไรเสีย', b + '<div class="card row" style="align-items:center;padding:8px 12px"><span><span class="sub">ของเสียอยู่ที่</span><br><b>' + esc(site(d.site)) + '</b></span><span class="acts" style="margin:0"><button data-a="chg">เปลี่ยน</button></span></div><h3>แตะอันที่เสีย</h3><div class="grid">' +
-        (m.length ? m.map(function (x) { return '<button class="tile" data-a="mach" data-v="' + x[0] + '">' + icon(x[3]) + esc(x[2]) + '</button>'; }).join('') + '<button class="tile" data-a="kind" data-v="etc">' + icon('etc') + 'ไม่มีในนี้</button>'
-          : Object.keys(KIND).map(function (k) { return '<button class="tile" data-a="kind" data-v="' + k + '">' + icon(k) + KIND[k][1] + '</button>'; }).join('')) + '</div>', ''];
+      return ['อะไรเสีย', b + '<div class="card row" style="align-items:center;padding:8px 12px"><span><span class="sub">ของเสียอยู่ที่</span><br><b>' + esc(site(d.site)) + '</b></span><span class="acts" style="margin:0"><button data-a="chg">เปลี่ยน</button></span></div><label for="other">พิมพ์ชื่อของที่เสีย<input id="other" data-k="other" value="' + val('other') + '" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="เช่น แอร์หน้าร้าน เครื่องปั่น ประตูม้วน"></label>',
+        big('ต่อไป', 'named', String(d.other || '').trim() ? '' : 'บอกก่อนว่าอะไรเสีย')];
     },
     dup: function () { var j = find(S.d.dup); return ['มีคนแจ้งแล้ว', '<div class="warn">เครื่องนี้มีคนแจ้งแล้ว กำลังจัดการอยู่ ไม่ต้องแจ้งซ้ำก็ได้</div>' + (j ? card(j) : ''), '<button class="btn" data-a="home">โอเค ไม่แจ้งซ้ำ</button><div class="acts"><button data-a="again">คนละเครื่องหรือคนละอาการ แจ้งใหม่</button></div>']; },
     sev: function () { return ['เสียหนักแค่ไหน', '<p class="sub">ขั้นที่ 2 จาก 3</p>' + Object.keys(SEV).map(function (k) { return '<button class="sev ' + k + '" data-a="sev" data-v="' + k + '"><b>' + SEV[k][2] + ' ' + SEV[k][0] + '</b><span class="sub">' + SEV[k][1] + '</span></button>'; }).join(''), '']; },
     send: function () {
-      var d = S.d, why = !has('ph') ? 'ถ่ายรูปก่อนนะ' : d.kind === 'etc' && !d.machine && !String(d.other || '').trim() ? 'บอกชื่อเครื่องก่อนนะ' : '';
-      return ['ถ่ายรูปแล้วส่ง', '<p class="sub">ขั้นที่ 3 จาก 3</p>' + (d.sev === 'd' ? '<div class="sos"><b>ปลอดภัยไว้ก่อน</b><br>ถอยออกมา ตัดไฟหรือปิดแก๊สถ้าทำได้ แล้วค่อยถ่ายรูป</div>' : '') + (d.kind === 'etc' && !d.machine ? '<label for="other" style="margin-top:0">เครื่องอะไร<input id="other" data-k="other" value="' + val('other') + '" maxlength="80" placeholder="เช่น เครื่องปั่น"></label>' : '') + '<h3>รูปของที่เสีย</h3>' + photos('ph', 1) + '<label for="note">อาการ (ไม่ใส่ก็ได้)<textarea id="note" data-k="note" rows="2" maxlength="500" placeholder="เช่น เปิดไม่ติดตั้งแต่เช้า">' + val('note') + '</textarea></label>', big('ส่งแจ้งซ่อม', 'report', why)];
+      var d = S.d, why = !has('ph') ? 'ถ่ายรูปก่อนนะ' : !String(d.other || '').trim() ? 'ย้อนกลับไปบอกว่าอะไรเสียก่อนนะ' : '';
+      return ['ถ่ายรูปแล้วส่ง', '<p class="sub">ขั้นที่ 3 จาก 3</p>' + (d.sev === 'd' ? '<div class="sos"><b>ปลอดภัยไว้ก่อน</b><br>ถอยออกมา ตัดไฟหรือปิดแก๊สถ้าทำได้ แล้วค่อยถ่ายรูป</div>' : '') + '<h3>รูปของที่เสีย</h3>' + photos('ph', 1) + '<label for="note">อาการ (ไม่ใส่ก็ได้)<textarea id="note" data-k="note" rows="2" maxlength="500" placeholder="เช่น เปิดไม่ติดตั้งแต่เช้า">' + val('note') + '</textarea></label>', big('ส่งแจ้งซ่อม', 'report', why)];
     },
     job: function () {
       var j = find(S.job), x = JOB[S.job]; if (!j) return ['งาน ' + S.job, x && x.msg ? '<p class="empty">' + esc(x.msg) + '</p>' : '<div class="spin"></div>', ''];
@@ -308,8 +306,11 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
   function go(v, id) { if (id) S.job = +id; if (S.view !== v) scrollTo(0, 0); S.view = v; }
   function ids(k) { return (S.d[k] || []).map(function (p) { return p.id; }); }
   function mySite() { var s = HOME.me.site; if (HOME.sites[s]) return s; s = s.replace(/^(TECH|OFC-HK)-/, 'OFC-'); return HOME.sites[s] ? s : ''; }
+  // The picture next to a job comes from the typed name. An unknown name gets the general one.
+  function guess(t) { return Object.keys(KIND).filter(function (k) { return KIND[k][1] && KIND[k][1].test(t); })[0] || 'etc'; }
+  function same(a, b) { function f(x) { return String(x).toLowerCase().replace(/\s+/g, ''); } a = f(a); b = f(b); return a === b || (a.length > 2 && b.indexOf(a) >= 0) || (b.length > 2 && a.indexOf(b) >= 0); }
   function toSev() {
-    var d = S.d, x = HOME.jobs.filter(function (j) { return open(j) && j.site === d.site && (d.machine ? j.machine === d.machine : d.other && j.what === d.other); })[0];
+    var d = S.d, x = HOME.jobs.filter(function (j) { return open(j) && j.site === d.site && same(j.what, d.other); })[0];
     if (x && !d.again) { d.dup = x.id; go('dup'); } else go('sev');
   }
   var A = {
@@ -321,9 +322,9 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
     },
     open: function (v) { S.d = {}; go('job', v); loadJob(+v); }, filt: function (v) { S.filt = v; },
     form: function () { S.d = { site: mySite(), req: uuid() }; go('form'); }, chg: function () { S.d.chg = 1; S.d.town = ''; }, town: function (v) { S.d.town = v; }, site: function (v) { S.d.site = v; S.d.chg = S.d.town = ''; },
-    mach: function (v) { S.d.machine = +v; S.d.other = ''; S.d.kind = ''; toSev(); }, kind: function (v) { S.d.machine = null; S.d.kind = v; S.d.other = v === 'etc' ? '' : KIND[v][1]; toSev(); },
+    named: function () { var d = S.d; d.other = String(d.other || '').trim(); if (!d.other) return; d.kind = guess(d.other); d.again = false; toSev(); },
     again: function () { S.d.again = true; go(S.d.sev ? 'send' : 'sev'); if (S.d.sev) A.report(); }, sev: function (v) { S.d.sev = v; go('send'); },
-    report: function () { var d = S.d; submit('report', { site: d.site, machine: d.machine || null, other: d.other || '', kind: d.kind || '', sev: d.sev, note: d.note || '', again: !!d.again, photos: ids('ph') }, d.ph); },
+    report: function () { var d = S.d; submit('report', { site: d.site, machine: null, other: d.other || '', kind: d.kind || '', sev: d.sev, note: d.note || '', again: !!d.again, photos: ids('ph') }, d.ph); },
     step: function (v) {
       var p = v.split(':'), id = +p[0]; if (p[1] === 'open') return A.open(id); S.job = id;
       if (p[1] === 'accept' || p[1] === 'resume' || p[1] === 'confirm') { S.d = {}; return submit(p[1], { job: id }, [], id); }
@@ -360,6 +361,7 @@ var CFG = { liff: '2013002799-HK4ipb8m', api: 'https://script.google.com/macros/
     keepDraft(); var r = V[S.view](); foot(r[2]); // Redraw only the button, so the keyboard stays open.
     var t = document.createElement('div'); t.innerHTML = r[1]; if ($('hint')) $('hint').textContent = t.querySelector('#hint').textContent; if ($('rs') && t.querySelector('#rs')) { $('rs').hidden = t.querySelector('#rs').hidden; $('rs').querySelector('label').firstChild.data = t.querySelector('#rs label').firstChild.data; }
   });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'other' && !e.isComposing) { e.preventDefault(); e.target.blur(); A.named(); draw(); } });
   document.addEventListener('change', function (e) {
     var i = e.target;
     if (i.id === 'as') { as = i.value === HOME.real ? '' : i.value; keep('as', as); JOB = {}; S.d = {}; S.view = 'home'; S.stats = null; refresh(true); return; }
