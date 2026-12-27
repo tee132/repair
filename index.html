@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แจ้งซ่อม</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<script async src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+/* Same look as the Mana app (tee132/checkin/mana): its grey page, white cards, repair orange and LINE green. */
+:root{--c:#d35400}
+*{box-sizing:border-box;min-width:0}body{margin:0;font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif;background:#f3f5f4;color:#222;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;padding:6px 8px;color:#fff;background:var(--c)}
+header b{font-size:18px;flex:1;padding-left:6px}header button{background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px}
+main{padding:12px 12px 150px;max-width:560px;margin:0 auto}
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#f3f5f4;border-top:1px solid #dde3e0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}#foot>div{max-width:536px;margin:0 auto}
+h3{font-size:16px;margin:20px 2px 8px;color:#444}h3:first-child{margin-top:4px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 1px 2px #0001}
+.card.me{box-shadow:inset 0 0 0 2px var(--c)}
+.it{display:flex;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;align-items:flex-start}
+.it i,.top i{font-style:normal;font-size:28px;line-height:1.2;width:38px;text-align:center;flex:none}
+.it>span{flex:1}.it b{font-size:17px;display:block;line-height:1.35}.now{display:block;font-weight:600;margin-top:2px}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:10px}.top b{font-size:19px;display:block;line-height:1.3}
+.sub{color:#666;font-size:14px}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;font-weight:600;margin:5px 5px 0 0;background:#e6eae8;color:#333}
+.pill.d{background:#c0392b;color:#fff}.pill.n{background:var(--c);color:#fff}.pill.s{background:#fff0c2;color:#6b5200}.pill.late{background:#fdeceA;color:#c0392b}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;min-height:52px;font-size:18px;font-weight:700;color:#fff;background:var(--c);margin-top:10px;text-align:center}
+.btn.ok{background:#06c755}.btn:disabled{background:#dde3e0;color:#666;font-size:16px}.btn.busy{opacity:.6}
+.btn:first-child{margin-top:0}
+.acts{display:flex;gap:7px;margin-top:9px}.acts:first-child{margin-top:0}.acts button{flex:1;min-height:46px;border:1px solid #cfd6d3;border-radius:12px;padding:8px 6px;font-size:15px;font-weight:600;background:#fff;color:#333}
+.acts .bad{color:#c0392b}.acts button:disabled{opacity:.45}
+.trk{display:flex;gap:4px;margin:12px 0 4px}.trk span{flex:1;font-size:12.5px;color:#777;border-top:6px solid #dde;border-radius:3px;padding-top:4px}.trk .y{border-color:#06c755;color:#222}.trk .cur{border-color:var(--c);color:#222;font-weight:700}
+.big{font-size:18px;font-weight:700;line-height:1.35;margin:2px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.grid.two{grid-template-columns:1fr 1fr}
+.tile{background:#fff;border:2px solid #dde3e0;border-radius:14px;padding:12px 6px;text-align:center;font-weight:600;font-size:14.5px;line-height:1.3;min-height:58px}
+.tile i{display:block;font-style:normal;font-size:28px;margin-bottom:4px}.tile small{display:block;font-weight:400;color:#666;font-size:13px}.tile.on{border-color:var(--c);background:#fff6f0}
+.sev{display:block;width:100%;background:#fff;border:2px solid #dde3e0;border-radius:14px;padding:13px 14px;margin-bottom:9px;text-align:left}.sev b{font-size:18px;display:block}.sev.d{border-color:#c0392b;background:#fff6f5}.sev.d b{color:#c0392b}
+label{display:block;font-size:15px;font-weight:600;color:#444;margin:16px 2px 0}
+textarea,input:not([type=checkbox]):not([type=file]),select{display:block;width:100%;border:1px solid #b9c2be;border-radius:10px;padding:11px;font:inherit;font-weight:400;font-size:17px;background:#fff;color:#222;margin-top:5px;min-height:48px}
+.chk{display:flex;gap:10px;align-items:center;min-height:46px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--c)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.chips button{flex:none;border:1px solid #cfd6d3;border-radius:20px;padding:8px 13px;min-height:40px;font-size:14.5px;background:#fff}.chips .on{color:#fff;border-color:transparent;background:var(--c)}
+.ph{display:flex;gap:9px;flex-wrap:wrap}.ph>*{width:98px;height:98px;border-radius:12px;background:#e3e9e6 center/cover;position:relative;border:0;padding:0;display:grid;place-items:center;font-size:14px;line-height:1.3;text-align:center;color:#444;margin:0;font-weight:400}
+.ph .add{border:2px dashed #97a39e;background:#fff;cursor:pointer}.ph .add input{position:absolute;opacity:0;inset:0;width:100%;height:100%}.ph .add i{font-style:normal;font-size:28px;display:block}
+.ph .x{position:absolute;top:-10px;right:-10px;width:44px;height:44px;border:0;background:none}.ph .x::after{content:"✕";display:block;background:#444;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;margin:0 0 0 auto;font-size:13px}
+.ph .st{position:absolute;bottom:0;left:0;right:0;background:#000a;color:#fff;font-size:12px;border-radius:0 0 12px 12px;padding:1px}
+.warn{background:#fff6e0;border:1px solid #f0c36d;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:15px}.sos{background:#c0392b;color:#fff;border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e9eeeb}.row:last-child{border:0}.row b{text-align:right}
+.log{list-style:none;margin:0;padding:0}.log li{border-left:2px solid #dde3e0;padding:0 0 12px 14px;margin-left:5px;position:relative}.log li:last-child{border-color:transparent;padding-bottom:0}.log li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi div{background:#fff;border-radius:14px;padding:10px;text-align:center;font-size:13.5px}.kpi b{display:block;font-size:26px;line-height:1.2}
+.bar{height:8px;border-radius:3px;background:var(--c);margin:3px 0 9px}
+.empty{text-align:center;color:#666;padding:22px 10px}
+.toast{position:fixed;left:12px;right:12px;top:64px;background:#222;color:#fff;border-radius:12px;padding:12px;font-size:15px;z-index:9;text-align:center;pointer-events:none;max-width:536px;margin:0 auto}
+.spin{margin:40px auto;width:34px;height:34px;border:4px solid #ccd;border-top-color:var(--c);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.upd{position:fixed;top:0;left:0;right:0;height:3px;z-index:6;background:linear-gradient(90deg,#06c755 30%,#fff8 50%,#06c755 70%);background-size:200% 100%;animation:u 1.1s linear infinite}@keyframes u{to{background-position:-200% 0}}
+#zoom{position:fixed;inset:0;z-index:20;background:#000 center/contain no-repeat;border:0;width:100%}
+:focus-visible{outline:3px solid #1f5f99;outline-offset:2px}
+</style></head><body>
+<header><button id="back" data-a="back" aria-label="ย้อนกลับ">‹</button><b id="title">🔧 แจ้งซ่อม</b><button data-a="refresh" aria-label="โหลดใหม่">↻</button><button data-a="close" aria-label="ปิด">✕</button></header><div class="upd" id="upd" hidden></div>
+<main id="main"><div class="spin"></div></main><div id="foot" hidden><div></div></div>
+<script>
+// Neither of these is a secret. The server checks who you are and what you may do on every call.
+var CFG = { liff: '__LIFF_ID__', api: '__API_URL__' };
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, H = 36e5, DAY = 864e5;
+  var HOME = null, JOB = {}, IMG = {}, QUEUE = [], BUSY = 0, sending = false, S = { view: 'home', job: null, d: {}, filt: 'open', msg: '' }, as = '';
+  var MON = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
+  var SEV = { d: ['อันตราย', 'ไฟช็อต ควัน แก๊สรั่ว น้ำท่วมใกล้ปลั๊ก', '🚨'], n: ['ขายไม่ได้', 'เครื่องหลักเสีย เปิดขายไม่ได้', '⛔'], s: ['ยังขายได้', 'มีเสียงดัง รั่วนิดหน่อย แต่ใช้งานได้', '🟡'] };
+  var KIND = { coffee: ['☕', 'เครื่องชงกาแฟ'], cold: ['❄️', 'ตู้เย็น ตู้แช่'], ice: ['🧊', 'เครื่องน้ำแข็ง'], air: ['🌬️', 'แอร์'], fry: ['🍳', 'เตา เครื่องครัว'], light: ['💡', 'ไฟฟ้า หลอดไฟ'], water: ['🚰', 'น้ำ ท่อ ปั๊มน้ำ'], pump: ['⛽', 'หัวจ่ายน้ำมัน'], pos: ['🧾', 'เครื่องขาย POS'], build: ['🚪', 'ประตู อาคาร'], etc: ['🔧', 'อย่างอื่น'] };
+  var STEPS = ['แจ้ง', 'เลือกช่าง', 'ซ่อม', 'ร้านยืนยัน'];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function baht(n) { return Number(n).toLocaleString('en-US') + ' บาท'; }
+  function dt(t) { var d = new Date(t); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' น.'; }
+  function day(s) { var p = s.split('-'); return +p[2] + ' ' + MON[p[1] - 1]; }
+  function dur(x) { return x < H ? Math.max(1, Math.round(x / 6e4)) + ' นาที' : x < 2 * DAY ? Math.round(x / H) + ' ชม.' : Math.round(x / DAY) + ' วัน'; }
+  function uuid() { var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var s = Array.from(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return s.replace(/(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); }
+  function num(v) { v = String(v == null ? '' : v).replace(/[,\s]/g, ''); return v === '' || isNaN(v) ? null : +v; }
+  function toast(t) { document.querySelectorAll('.toast').forEach(function (x) { x.remove(); }); var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); }
+
+  // ---------- phone storage: unsent work and the half-filled form survive a closed app ----------
+  var dbp = new Promise(function (ok) { try { var r = indexedDB.open('repair', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } });
+  function keep(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; } // Some phones block storage. The app still works, it only forgets.
+  function kv(k, v) { return dbp.then(function (db) { if (!db) return; return new Promise(function (ok) { var s = db.transaction('kv', v === undefined ? 'readonly' : 'readwrite').objectStore('kv'), r = v === undefined ? s.get(k) : v === null ? s.delete(k) : s.put(v, k); r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(); }; }); }); }
+  var FORMS = { form: 1, sev: 1, send: 1, dup: 1, assign: 1, why: 1, startp: 1, wait: 1, buy: 1, fin: 1 };
+  var saveT; function keepDraft() { clearTimeout(saveT); saveT = setTimeout(function () { kv('draft', FORMS[S.view] ? { at: Date.now(), as: as, view: S.view, job: S.job, d: clean(S.d) } : null); }, FORMS[S.view] ? 250 : 0); }
+  function me() { return as || (HOME && HOME.me.emp) || ''; }
+
+  // ---------- server ----------
+  var readyOk, READY = new Promise(function (ok) { readyOk = ok; });
+  function busy(n) { BUSY += n; $('upd').hidden = BUSY < 1; }
+  function call(body) {
+    busy(1);
+    return READY.then(function () {
+      body.token = liff.getIDToken(); if (body.as === undefined && as) body.as = as;
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 60000);
+      return fetch(CFG.api, { method: 'POST', body: JSON.stringify(body), signal: c.signal }).then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
+    }).then(function (r) {
+      if (r.expired) {
+        // LINE's pass runs out after about an hour. Sign in again once; the unsent work is already saved on the phone.
+        if (Date.now() - (+sessionStorage.getItem('relog') || 0) > 60000) { sessionStorage.setItem('relog', Date.now()); liff.logout(); liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
+        throw new Error('expired');
+      }
+      if (r.retry) throw new Error('server');
+      return r;
+    }).finally(function () { busy(-1); });
+  }
+  function setHome(h) { HOME = h; keep('home', JSON.stringify({ as: as, h: h })); }
+  function refresh(loud) {
+    return call({ do: 'home' }).then(function (r) {
+      if (!r.ok) { S.stop = r.msg; if (!r.unknown && as) { as = ''; keep('as', ''); } draw(); return; }
+      S.stop = ''; S.off = false; setHome(r); if (!FORMS[S.view]) draw(); if (S.view === 'job') loadJob(S.job);
+    }).catch(function () { S.off = true; if (!HOME) { S.stop = 'ต่อเน็ตไม่ได้ กดโหลดใหม่ด้านบนอีกทีนะ'; } if (!FORMS[S.view]) draw(); if (loud) toast('เน็ตช้า ลองอีกทีนะ'); });
+  }
+  function loadJob(id) {
+    return call({ do: 'job', job: id }).then(function (r) { JOB[id] = r; if (S.view === 'job' && S.job === id) { draw(); loadPhotos(r); } }).catch(function () {});
+  }
+  function loadPhotos(r) {
+    (r.photos || []).filter(function (p) { return !IMG[p.id]; }).reduce(function (w, p) {
+      return w.then(function () { return call({ do: 'img', id: p.id }).then(function (x) { if (x.ok) { IMG[p.id] = 'data:image/jpeg;base64,' + x.data; var e = document.querySelector('[data-img="' + p.id + '"]'); if (e) { e.style.backgroundImage = 'url(' + IMG[p.id] + ')'; e.textContent = ''; } } }).catch(function () {}); });
+    }, Promise.resolve());
+  }
+
+  // ---------- sending: everything goes through one queue, oldest first ----------
+  function sendPhoto(p) { if (p.up) return p.up; p.up = call({ do: 'photo', id: p.id, data: p.b64 }).then(function (r) { if (!r.ok) throw { say: r.msg }; p.done = true; }).finally(function () { p.up = null; }); return p.up; }
+  function clean(d) { return JSON.parse(JSON.stringify(d, function (k, v) { return k === 'up' ? undefined : v; })); }
+  function submit(act, data, photos, forJob) {
+    var item = { req: S.d.req || uuid(), by: HOME.real || HOME.me.emp, act: act, data: data, photos: photos || [], job: forJob || null, as: as, at: new Date().toISOString() };
+    if (QUEUE.some(function (q) { return q.req === item.req; }) || QUEUE.some(function (q) { return q.job && q.job === item.job; })) return;
+    item.live = true; QUEUE.push(item); kv('queue', clean(QUEUE)); draw(); return run();
+  }
+  function run() {
+    if (sending || !QUEUE.length || !HOME) return Promise.resolve();
+    var it = QUEUE[0], live = it.live;
+    if (it.by !== (HOME.real || HOME.me.emp)) { drop(it); S.msg = 'มีรายการค้างของ LINE คนอื่นในเครื่องนี้ เลยไม่ได้ส่งให้'; draw(); return run(); }
+    sending = true;
+    return it.photos.reduce(function (w, p) { return w.then(function () { return p.done ? null : sendPhoto(p); }); }, Promise.resolve()).then(function () {
+      it.data.phone_at = it.at; return call({ do: 'act', act: it.act, data: it.data, req: it.req, as: it.as });
+    }).then(function (r) {
+      drop(it); if (!r.ok) throw { say: r.msg };
+      if (it.as === as) setHome(r.home);
+      if (r.res.dup) { S.d.dup = r.res.dup; S.d.req = uuid(); S.view = live ? 'dup' : S.view; if (!live) S.msg = 'เครื่องที่แจ้งไว้มีคนแจ้งแล้ว ดูในรายการได้เลย'; }
+      else if (live && FORMS[S.view] || S.view === 'job') { var id = r.res.job; if (live) { S.d = {}; go('job', id); toast({ report: 'ส่งแล้ว ช่างรู้เรื่องแล้ว', finish: r.res.check ? 'ส่งบิลให้ตรวจแล้ว' : 'บอกร้านแล้ว' }[it.act] || 'บันทึกแล้ว'); } loadJob(S.job); }
+      else if (live) toast('บันทึกแล้ว');
+      sending = false; draw(); return run();
+    }).catch(function (e) {
+      sending = false;
+      if (e && e.say) { drop(it); if (live) toast(e.say); else S.msg = 'ส่งไม่ได้: ' + e.say; draw(); refresh(); return; }
+      // No signal: keep it, tell the person, try again later.
+      if (live) { it.live = false; if (FORMS[S.view]) { S.d = {}; if (it.job) go('job', it.job); else go('home'); } toast('เน็ตไม่ดี เก็บไว้ในเครื่องแล้ว เดี๋ยวส่งให้เอง'); }
+      draw();
+    });
+  }
+  function drop(it) { QUEUE = QUEUE.filter(function (q) { return q !== it; }); kv('queue', clean(QUEUE)); }
+  setInterval(run, 15000); addEventListener('online', run);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && HOME) { run(); if (!FORMS[S.view]) refresh(); } });
+
+  // Shrink on the phone: at most 1280 px on the long side.
+  function shrink(file) {
+    return new Promise(function (ok, bad) { var u = URL.createObjectURL(file), i = new Image(); i.onload = function () { ok(i); }; i.onerror = bad; i.src = u; }).then(function (i) {
+      var k = Math.min(1, 1280 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src);
+      return c.toDataURL('image/jpeg', .72).split(',')[1];
+    });
+  }
+
+  // ---------- words for each stage ----------
+  function find(id) { return HOME && HOME.jobs.filter(function (j) { return j.id === id; })[0] || JOB[id] && JOB[id].job || null; }
+  function open(j) { return j.status !== 'closed' && j.status !== 'cancelled'; }
+  function role() { return HOME.me.role; }
+  function boss() { return role() === 'l2' || role() === 'owner'; }
+  function queued(j) { return QUEUE.some(function (q) { return q.job === j.id; }); }
+  function now(j) {
+    var t = j.tech || 'ช่าง', w = j.holder, y = j.mine, bill = j.po && j.po.kind === 'bill';
+    return {
+      new: y ? 'ถึงตาคุณ เลือกช่าง' : 'รอ ' + w + ' เลือกช่าง', refused: y ? 'ช่างรับไม่ได้ ถึงตาคุณเลือกช่างใหม่' : 'รอ ' + w + ' เลือกช่างใหม่',
+      assigned: y ? 'ถึงตาคุณ กดรับงาน' : 'รอ ' + t + ' กดรับงาน', reopened: y ? 'ร้านบอกยังไม่หาย กดรับงานอีกรอบ' : 'ยังไม่หาย รอ ' + t + ' กลับไปดู',
+      accepted: y ? 'รับงานแล้ว ถึงหน้างานให้กดเริ่มซ่อม' : t + ' รับงานแล้ว กำลังไป', started: y ? 'คุณกำลังซ่อมงานนี้อยู่' : t + ' กำลังซ่อม',
+      waiting: 'รอของ น่าจะได้ ' + (j.until ? day(j.until) : ''), preq: j.can_approve ? (bill ? 'ถึงตาคุณ ตรวจบิล' : 'ถึงตาคุณ ดูแล้วอนุมัติซื้อ') : 'รอ ' + w + (bill ? ' ตรวจบิล' : ' อนุมัติซื้อ'),
+      pok: y ? 'อนุมัติแล้ว ซื้อของเสร็จให้กดทำต่อ' : t + ' กำลังไปซื้อของ', finished: y ? 'ซ่อมเสร็จแล้ว ลองใช้ดูแล้วกดบอก' : 'ซ่อมเสร็จ รอ ' + w + ' ลองใช้แล้วยืนยัน', closed: 'ปิดงานแล้ว', cancelled: 'ยกเลิกแล้ว'
+    }[j.status];
+  }
+  function next(j) { return !j.mine ? null : { new: ['เลือกช่าง', 'assign'], refused: ['เลือกช่าง', 'assign'], assigned: ['รับงาน', 'accept'], reopened: ['รับงาน', 'accept'], accepted: ['ถึงหน้างานแล้ว เริ่มซ่อม', 'startp'], started: ['ซ่อมเสร็จ', 'fin'], waiting: ['ของมาแล้ว ทำต่อ', 'resume'], pok: ['ซื้อแล้ว ทำต่อ', 'resume'], preq: ['ดูแล้วอนุมัติ', 'open'], finished: ['ใช้ได้แล้ว', 'confirm']}[j.status]; }
+  function icon(k) { return '<i aria-hidden="true">' + (KIND[k] || KIND.etc)[0] + '</i>'; }
+  function site(s) { return HOME.sites[s] || s; }
+  function tags(j) { if (!j.fixing) return ''; var x = j.due - Date.now(); return '<span class="pill ' + j.sev + '">' + SEV[j.sev][0] + '</span><span class="pill' + (x < 0 ? ' late">เกินกำหนด ' + dur(-x) : '">เหลือ ' + dur(x)) + '</span>'; }
+  function mainBtn(j) {
+    var n = next(j); if (!n) return ''; if (queued(j)) return '<button class="btn" disabled>รอส่ง</button>';
+    return '<button class="btn' + (n[1] === 'confirm' ? ' ok' : '') + '" data-a="step" data-v="' + j.id + ':' + n[1] + '">' + n[0] + '</button>';
+  }
+  function card(j, btn) { return '<div class="card' + (j.mine ? ' me' : '') + '"><button class="it" data-a="open" data-v="' + j.id + '">' + icon(j.kind) + '<span><b>' + esc(j.what) + '</b><span class="sub">' + esc(site(j.site)) + '</span><span class="now">' + esc(now(j)) + '</span>' + (role() === 'staff' ? '' : tags(j)) + '</span></button>' + (btn ? mainBtn(j) : '') + '</div>'; }
+  function list(a, none, btn) { return a.length ? a.map(function (j) { return card(j, btn); }).join('') : '<p class="empty">' + none + '</p>'; }
+  function big(t, a, why) { return why ? '<button class="btn" disabled>' + why + '</button>' : sending && QUEUE.some(function (q) { return q.live; }) ? '<button class="btn busy" disabled>กำลังส่ง...</button>' : '<button class="btn" data-a="' + a + '">' + t + '</button>'; }
+  function val(k) { return esc(S.d[k] == null ? '' : S.d[k]); }
+  function photos(k, min, cam) {
+    var a = S.d[k] || [];
+    return '<div class="ph">' + a.map(function (p, i) { return '<div style="background-image:url(data:image/jpeg;base64,' + p.b64 + ')">' + (p.b64 ? '' : 'รูปเดิม') + (p.done ? '' : '<span class="st" data-st="' + p.id + '">' + (p.up ? 'กำลังส่ง' : 'รอส่ง') + '</span>') + '<button class="x" data-a="unphoto" data-v="' + k + ':' + i + '" aria-label="ลบรูปนี้"></button></div>'; }).join('') +
+      (a.length < 6 ? '<label class="add"><input type="file" accept="image/*"' + (cam ? ' capture="environment"' : '') + ' data-photo="' + k + '" aria-label="ถ่ายรูป"><span><i>📷</i>' + (a.length ? 'เพิ่มรูป' : 'ถ่ายรูป') + '</span></label>' : '') + '</div>' + (min > 1 ? '<p class="sub">ต้องมีอย่างน้อย ' + min + ' รูป</p>' : '');
+  }
+  function has(k) { return (S.d[k] || []).length; }
+
+  // ---------- screens: each returns [title, body, bottom bar] ----------
+  var V = {
+    home: function () {
+      var a = HOME.jobs.slice().sort(function (x, y) { return x.due - y.due; }), m = a.filter(function (j) { return j.mine; }), w = a.filter(function (j) { return open(j) && !j.mine; }), z = HOME.jobs.filter(function (j) { return !open(j); }), b = '';
+      if (S.off) b += '<div class="warn">ตอนนี้ไม่มีเน็ต ที่เห็นคือข้อมูลล่าสุดในเครื่อง</div>';
+      b += '<h3>ถึงตาคุณ · ' + m.length + '</h3>' + list(m, 'ไม่มีอะไรต้องทำตอนนี้', true);
+      if (boss()) {
+        var F = { open: ['ทั้งหมด', function () { return true; }], late: ['เกินกำหนด', function (j) { return j.late; }], who: ['รอเลือกช่าง', function (j) { return j.status === 'new' || j.status === 'refused'; }], fix: ['กำลังซ่อม', function (j) { return ['assigned', 'accepted', 'started', 'waiting', 'pok', 'reopened'].indexOf(j.status) >= 0; }], buy: ['รออนุมัติ', function (j) { return j.status === 'preq'; }], fin: ['รอยืนยัน', function (j) { return j.status === 'finished'; }], end: ['จบแล้ว', null] };
+        b += '<h3>รอคนอื่น · ' + w.length + '</h3><div class="chips">' + Object.keys(F).map(function (k) { return '<button class="' + (S.filt === k ? 'on' : '') + '" aria-pressed="' + (S.filt === k) + '" data-a="filt" data-v="' + k + '">' + F[k][0] + ' ' + (F[k][1] ? w.filter(F[k][1]).length : z.length) + '</button>'; }).join('') + '</div>' + list(F[S.filt][1] ? w.filter(F[S.filt][1]) : z, 'ไม่มีงานในกลุ่มนี้');
+      } else b += '<h3>รอคนอื่น · ' + w.length + '</h3>' + list(w, 'ไม่มี') + (z.length ? '<h3>จบแล้ว</h3>' + list(z) : '');
+      return ['🔧 งานซ่อม', b, role() === 'staff' ? '<button class="btn" data-a="form">แจ้งซ่อม</button>' : '<div class="acts"><button data-a="form">🔧 แจ้งซ่อม</button>' + (boss() ? '<button data-a="stats">📊 ตัวเลขและทีม</button>' : '') + '</div>'];
+    },
+    form: function () {
+      var d = S.d, b = '<p class="sub">ขั้นที่ 1 จาก 3</p>';
+      if (!d.site || d.chg) {
+        var towns = {}; Object.keys(HOME.sites).forEach(function (s) { var p = HOME.sites[s].split(' · '); (towns[p[0]] = towns[p[0]] || []).push([s, p.slice(1).join(' · ') || p[0]]); });
+        if (!d.town) return ['ของเสียอยู่ที่ไหน', b + '<div class="grid two">' + Object.keys(towns).sort(function (x, y) { return x.localeCompare(y, 'th'); }).map(function (t) { return '<button class="tile" data-a="town" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>', ''];
+        return ['ส่วนไหนของ ' + d.town, b + '<div class="grid two">' + towns[d.town].map(function (s) { return '<button class="tile" data-a="site" data-v="' + s[0] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>', ''];
+      }
+      var m = HOME.machines.filter(function (x) { return x[1] === d.site; });
+      return ['อะไรเสีย', b + '<div class="card row" style="align-items:center;padding:8px 12px"><span><span class="sub">ของเสียอยู่ที่</span><br><b>' + esc(site(d.site)) + '</b></span><span class="acts" style="margin:0"><button data-a="chg">เปลี่ยน</button></span></div><h3>แตะอันที่เสีย</h3><div class="grid">' +
+        (m.length ? m.map(function (x) { return '<button class="tile" data-a="mach" data-v="' + x[0] + '">' + icon(x[3]) + esc(x[2]) + '</button>'; }).join('') + '<button class="tile" data-a="kind" data-v="etc">' + icon('etc') + 'ไม่มีในนี้</button>'
+          : Object.keys(KIND).map(function (k) { return '<button class="tile" data-a="kind" data-v="' + k + '">' + icon(k) + KIND[k][1] + '</button>'; }).join('')) + '</div>', ''];
+    },
+    dup: function () { var j = find(S.d.dup); return ['มีคนแจ้งแล้ว', '<div class="warn">เครื่องนี้มีคนแจ้งแล้ว กำลังจัดการอยู่ ไม่ต้องแจ้งซ้ำก็ได้</div>' + (j ? card(j) : ''), '<button class="btn" data-a="home">โอเค ไม่แจ้งซ้ำ</button><div class="acts"><button data-a="again">คนละเครื่องหรือคนละอาการ แจ้งใหม่</button></div>']; },
+    sev: function () { return ['เสียหนักแค่ไหน', '<p class="sub">ขั้นที่ 2 จาก 3</p>' + Object.keys(SEV).map(function (k) { return '<button class="sev ' + k + '" data-a="sev" data-v="' + k + '"><b>' + SEV[k][2] + ' ' + SEV[k][0] + '</b><span class="sub">' + SEV[k][1] + '</span></button>'; }).join(''), '']; },
+    send: function () {
+      var d = S.d, why = !has('ph') ? 'ถ่ายรูปก่อนนะ' : d.kind === 'etc' && !d.machine && !String(d.other || '').trim() ? 'บอกชื่อเครื่องก่อนนะ' : '';
+      return ['ถ่ายรูปแล้วส่ง', '<p class="sub">ขั้นที่ 3 จาก 3</p>' + (d.sev === 'd' ? '<div class="sos"><b>ปลอดภัยไว้ก่อน</b><br>ถอยออกมา ตัดไฟหรือปิดแก๊สถ้าทำได้ แล้วค่อยถ่ายรูป</div>' : '') + (d.kind === 'etc' && !d.machine ? '<label for="other" style="margin-top:0">เครื่องอะไร<input id="other" data-k="other" value="' + val('other') + '" maxlength="80" placeholder="เช่น เครื่องปั่น"></label>' : '') + '<h3>รูปของที่เสีย</h3>' + photos('ph', 1) + '<label for="note">อาการ (ไม่ใส่ก็ได้)<textarea id="note" data-k="note" rows="2" maxlength="500" placeholder="เช่น เปิดไม่ติดตั้งแต่เช้า">' + val('note') + '</textarea></label>', big('ส่งแจ้งซ่อม', 'report', why)];
+    },
+    job: function () {
+      var j = find(S.job), x = JOB[S.job]; if (!j) return ['งาน ' + S.job, x && x.msg ? '<p class="empty">' + esc(x.msg) + '</p>' : '<div class="spin"></div>', ''];
+      var q = queued(j), st = { new: 1, refused: 1, finished: 3, closed: 4, cancelled: -1 }[j.status]; if (st === undefined) st = 2;
+      var f = '', al = [];
+      if (!q) {
+        if (j.can_approve) { f = big((j.po.kind === 'bill' ? 'รับบิล ' : 'อนุมัติ ') + baht(j.po.amount), 'approve'); al = [['ไม่อนุมัติ', 'why:reject', 1]]; }
+        else {
+          f = j.status === 'preq' ? '' : mainBtn(j);
+          if (j.is_tech && j.status === 'assigned') al = [['รับไม่ได้', 'why:refuse', 1]];
+          if (j.is_tech && j.status === 'started') al = [['ต้องรอของ', 'wait'], ['ขอซื้อของ', 'buy']];
+          if (j.can_confirm) al = [['ยังไม่หาย', 'why:reopen', 1]];
+          if (j.can_assign && j.status !== 'new' && j.status !== 'refused' && !j.mine) al.push(['เปลี่ยนช่าง', 'assign']);
+          if (j.can_assign && !j.mine && (j.status === 'new' || j.status === 'refused')) al.push(['เลือกช่างเอง', 'assign']);
+        }
+      } else f = '<button class="btn" disabled>รอส่ง</button>';
+      if (al.length) f += '<div class="acts">' + al.map(function (a) { return '<button class="' + (a[2] ? 'bad' : '') + '" data-a="step" data-v="' + j.id + ':' + a[1] + '">' + a[0] + '</button>'; }).join('') + '</div>';
+      var b = '<div class="card' + (j.mine ? ' me' : '') + '"><div class="top">' + icon(j.kind) + '<span><b>' + esc(j.what) + '</b><span class="sub">' + esc(site(j.site)) + '</span></span></div>' + '<p class="big">' + esc(now(j)) + '</p>' + (st < 0 ? '' : '<div class="trk" aria-label="ขั้นตอน">' + STEPS.map(function (t, i) { return '<span class="' + (i < st ? 'y' : i === st ? 'cur' : '') + '">' + t + '</span>'; }).join('') + '</div>') + '</div>';
+      var p = j.po, r = [];
+      if (j.fixing) r.push('<div>' + tags(j) + '</div>');
+      if (j.note) r.push('<div class="row"><span>' + esc(j.note) + '</span></div>');
+      r.push('<div class="row"><span>ช่าง</span><b>' + esc(j.tech || 'ยังไม่มี') + (j.con_phone ? '<br><a href="tel:' + esc(j.con_phone.replace(/[^\d+]/g, '')) + '">' + esc(j.con_phone) + '</a>' : '') + '</b></div><div class="row"><span>คนแจ้ง</span><b>' + esc(j.by) + '</b></div>');
+      if (j.fixing) r.push('<div class="row"><span>ต้องเสร็จก่อน</span><b>' + dt(j.due) + '</b></div>');
+      if (p) r.push('<div class="row"><span>' + (p.kind === 'bill' ? '' : 'ขอซื้อ ') + esc(p.item) + '<br><span class="sub">' + esc(p.by) + (p.reason ? ' · ' + esc(p.reason) : '') + '</span></span><b>' + baht(p.amount) + '</b></div>');
+      if (j.spent !== undefined && j.spent !== '') r.push('<div class="row"><span>ค่าใช้จ่ายจริง</span><b>' + baht(j.spent) + '</b></div>');
+      b += '<div class="card">' + r.join('') + '</div>';
+      if (x && x.ok) {
+        var N = { before: 'ตอนแจ้ง', start: 'ก่อนซ่อม', purchase: 'ขอซื้อ', after: 'หลังซ่อม', invoice: 'บิล' };
+        if (x.photos.length) b += '<h3>รูป</h3><div class="ph">' + x.photos.map(function (h) { return '<span style="width:98px;height:auto;background:none;display:block"><button data-a="zoom" data-v="' + h.id + '" data-img="' + h.id + '" aria-label="ดูรูป" style="width:98px;height:98px;border:0;border-radius:12px;background:#e3e9e6 center/cover;' + (IMG[h.id] ? 'background-image:url(' + IMG[h.id] + ')' : '') + '">' + (IMG[h.id] ? '' : '...') + '</button><span class="sub">' + (N[h.kind] || '') + '</span></span>'; }).join('') + '</div>';
+        b += '<h3>ประวัติงาน</h3><div class="card"><ol class="log">' + x.log.map(function (l) { return '<li>' + esc(l.text) + '<br><span class="sub">' + esc(l.who) + ' · ' + dt(l.at) + '</span></li>'; }).join('') + '</ol></div>';
+      } else b += '<p class="empty">' + (x && x.msg ? esc(x.msg) : 'กำลังโหลดรูปและประวัติ') + '</p>';
+      if (j.can_cancel && !q) b += '<div class="acts"><button class="bad" data-a="step" data-v="' + j.id + ':why:cancel">ยกเลิกงานนี้</button></div>';
+      return ['งาน ' + j.id, b, f];
+    },
+    assign: function () {
+      var j = find(S.job), d = S.d, t = (HOME.team || []).slice();
+      return ['ใครไปซ่อม', '<p class="sub">' + esc(j.what + ' ที่ ' + site(j.site)) + '</p><div class="grid two">' + t.map(function (x) { return '<button class="tile" data-a="asg" data-v="' + x.emp + '">' + (x.emp === me() ? 'ทำเอง' : esc(x.name)) + '<small>' + (x.jobs ? 'ถืออยู่ ' + x.jobs + ' งาน' : 'ว่าง') + '</small></button>'; }).join('') + '</div><h3>หรือจ้างช่างนอก</h3><div class="card"><label for="con" style="margin-top:0">ชื่อช่างหรือร้าน<input id="con" data-k="con" value="' + val('con') + '" maxlength="80"></label><label for="tel">เบอร์โทร (ไม่ใส่ก็ได้)<input id="tel" type="tel" data-k="tel" value="' + val('tel') + '" maxlength="30"></label></div>', big('จ้างช่างนอก', 'asgcon', String(d.con || '').trim() ? '' : 'แตะชื่อช่างด้านบนได้เลย')];
+    },
+    why: function () {
+      var W = { refuse: ['รับไม่ได้เพราะ', ['งานเต็ม', 'ไม่ถนัดงานนี้', 'ลาหรือไม่อยู่']], reopen: ['ยังเป็นอะไรอยู่', ['อาการเดิม', 'ใช้ได้แป๊บเดียวแล้วเสีย', 'เสียจุดอื่น']], cancel: ['ยกเลิกเพราะ', ['ใช้ได้เองแล้ว', 'แจ้งผิด', 'แจ้งซ้ำ']], reject: ['ไม่อนุมัติเพราะ', ['แพงไป', 'ขอรูปเพิ่ม', 'ใช้ของที่มีอยู่']] }[S.d.kind];
+      return [W[0], '<div class="grid two">' + W[1].map(function (x) { return '<button class="tile' + (S.d.why === x ? ' on' : '') + '" aria-pressed="' + (S.d.why === x) + '" data-a="pick" data-v="why:' + x + '">' + x + '</button>'; }).join('') + '</div><label for="why">หรือพิมพ์เอง<input id="why" data-k="why" value="' + val('why') + '" maxlength="300"></label>', big('ส่ง', 'dowhy', String(S.d.why || '').trim() ? '' : 'เลือกเหตุผลก่อนนะ')];
+    },
+    startp: function () { return ['ถ่ายรูปก่อนเริ่ม', '<p>ถ่ายสภาพหน้างานตอนนี้ 1 รูป</p>' + photos('ph', 1, true), big('เริ่มซ่อม', 'dostart', has('ph') ? '' : 'ถ่ายรูปก่อนนะ')]; },
+    wait: function () {
+      function iso(n) { return new Date(Date.now() + 7 * H + n * DAY).toISOString().slice(0, 10); }
+      return ['รออะไรอยู่', '<div class="grid two">' + ['รออะไหล่', 'รอช่างนอก'].map(function (x) { return '<button class="tile' + (S.d.why === x ? ' on' : '') + '" aria-pressed="' + (S.d.why === x) + '" data-a="pick" data-v="why:' + x + '">' + x + '</button>'; }).join('') + '</div><h3>น่าจะได้วันไหน</h3><div class="grid">' + [['พรุ่งนี้', 1], ['อีก 3 วัน', 3], ['อีก 7 วัน', 7]].map(function (x) { var v = iso(x[1]); return '<button class="tile' + (S.d.until === v ? ' on' : '') + '" aria-pressed="' + (S.d.until === v) + '" data-a="pick" data-v="until:' + v + '">' + x[0] + '<small>' + day(v) + '</small></button>'; }).join('') + '</div><label for="until">หรือเลือกวันเอง<input id="until" type="date" min="' + iso(0) + '" data-k="until" value="' + val('until') + '"></label>', big('บันทึก', 'dowait', !S.d.why ? 'เลือกก่อนว่ารออะไร' : !S.d.until ? 'เลือกวันก่อนนะ' : '')];
+    },
+    buy: function () {
+      var a = num(S.d.amt), j = find(S.job), lim = HOME.cfg.limit, over = a !== null && (j.approved || 0) + a > lim;
+      return ['ขอซื้อของ', '<label for="item" style="margin-top:0">ซื้ออะไร<input id="item" data-k="item" value="' + val('item') + '" maxlength="120" placeholder="เช่น สายน้ำยาแอร์"></label><label for="amt">ราคารวม (บาท)<input id="amt" inputmode="decimal" data-k="amt" value="' + val('amt') + '"></label><p class="sub" id="hint">' + (a ? over ? 'รวมเกิน ' + baht(lim) + (HOME.cfg.away ? ' หัวหน้าช่างอีกคนอนุมัติแทน' : ' ต้องให้ ' + esc(HOME.cfg.top) + ' อนุมัติ') : 'หัวหน้าช่างอนุมัติได้เลย' : 'ใส่ราคาแล้วจะบอกว่าใครอนุมัติ') + '</p><h3>รูปของเสียและใบราคา</h3>' + photos('ph', 2), big('ส่งขออนุมัติ', 'dobuy', !String(S.d.item || '').trim() ? 'บอกก่อนว่าซื้ออะไร' : !a ? 'ใส่ราคาก่อนนะ' : has('ph') < 2 ? 'ต้องมี 2 รูป' : '')];
+    },
+    fin: function () {
+      var j = find(S.job), d = S.d, ok = j.approved || 0, c = d.has === 'n' ? 0 : d.has === 'y' ? num(d.cost) : null, over = c !== null && ok && c > ok, T = function (k) { return String(d[k] || '').trim(); };
+      var why = !has('ph') ? 'ถ่ายรูปหลังซ่อมก่อนนะ' : !d.has ? 'เลือกก่อนว่ามีค่าใช้จ่ายไหม' : d.has === 'y' && !ok ? 'ต้องขอซื้อให้อนุมัติก่อน' : c === null || d.has === 'y' && c <= 0 ? 'ใส่ค่าใช้จ่ายก่อนนะ' : c > 0 && !d.cash && (!T('seller') || !T('inv')) ? 'ใส่ชื่อร้านกับเลขใบกำกับก่อนนะ' : c > 0 && !has('iph') ? 'ถ่ายรูปบิลก่อนนะ' : c > 0 && (over || d.cash) && !T('reason') ? 'บอกเหตุผลก่อนนะ' : '';
+      var b = '<h3>1. รูปหลังซ่อม</h3>' + photos('ph', 1, true) + '<h3>2. มีค่าใช้จ่ายไหม</h3><div class="grid two">' + [['n', 'ไม่มี', '0 บาท'], ['y', 'มี', 'ต้องมีบิล']].map(function (x) { return '<button class="tile' + (d.has === x[0] ? ' on' : '') + '" aria-pressed="' + (d.has === x[0]) + '" data-a="pick" data-v="has:' + x[0] + '">' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>';
+      if (d.has === 'n' && ok) b += '<div class="warn" style="margin-top:10px">งานนี้อนุมัติซื้อไว้ ' + baht(ok) + ' ถ้าซื้อแล้วให้เลือก "มี"</div>';
+      if (d.has === 'y' && !ok) b += '<div class="warn" style="margin-top:10px">งานนี้ยังไม่มีคำขอซื้อที่อนุมัติ ต้องขอซื้อก่อนถึงจะใส่ค่าใช้จ่ายได้<div class="acts"><button data-a="step" data-v="' + j.id + ':buy">ไปขอซื้อของ</button></div></div>';
+      if (d.has === 'y' && ok) b += '<label for="cost">จ่ายจริงเท่าไหร่ (บาท)<input id="cost" inputmode="decimal" data-k="cost" value="' + val('cost') + '"></label><p class="sub">อนุมัติไว้ ' + baht(ok) + '</p><label class="chk" for="cash"><input type="checkbox" id="cash" data-k="cash"' + (d.cash ? ' checked' : '') + '>ร้านออกใบกำกับภาษีไม่ได้</label>' + (d.cash ? '' : '<label for="seller" style="margin-top:4px">ชื่อร้าน<input id="seller" data-k="seller" value="' + val('seller') + '" maxlength="80"></label><label for="inv">เลขที่ใบกำกับภาษี<input id="inv" data-k="inv" value="' + val('inv') + '" maxlength="60"></label>') + '<h3>3. รูป' + (d.cash ? 'บิลเงินสด' : 'ใบกำกับภาษี') + '</h3>' + photos('iph', 1) + '<div id="rs"' + (over || d.cash ? '' : ' hidden') + '><label for="reason">' + (d.cash ? 'ไม่มีใบกำกับเพราะ' : 'เกินที่อนุมัติเพราะ') + '<input id="reason" data-k="reason" value="' + val('reason') + '" maxlength="300"></label></div>';
+      return ['ซ่อมเสร็จแล้ว', b, big(c > 0 && d.cash && !j.bill ? 'ส่งบิลให้ตรวจ' : 'บอกร้านว่าเสร็จแล้ว', 'dofin', why)];
+    },
+    stats: function () {
+      var s = S.stats; if (!s) return ['ตัวเลขและทีม', '<div class="spin"></div>', '']; if (!s.ok) return ['ตัวเลขและทีม', '<p class="empty">' + esc(s.msg) + '</p>', ''];
+      function bars(a) { var m = a.length ? a[0][1] : 1; return a.map(function (x) { return '<div class="row" style="border:0;padding:0"><span>' + esc(x[0]) + '</span><b>' + baht(x[1]) + '</b></div><div class="bar" style="width:' + x[1] / m * 100 + '%"></div>'; }).join('') || '<p class="sub">ยังไม่มีค่าใช้จ่าย</p>'; }
+      var b = '<div class="kpi"><div><b>' + s.open + '</b>งานเปิดอยู่</div><div><b>' + s.late + '</b>เกินกำหนด</div><div><b>' + s.asking + '</b>รออนุมัติ</div></div><h3>งานในมือของช่างแต่ละคน</h3><div class="card">' + s.team.map(function (t) { return '<div class="row"><span>' + esc(t.name) + '<br><span class="sub">' + (t.done ? 'เสร็จ ' + t.done + ' งาน' + (t.hours === null ? '' : ' · เฉลี่ย ' + t.hours + ' ชม.') + ' · ทันเวลา ' + t.on_time + '%' + (t.pressed_late ? ' · กดทีหลัง ' + t.pressed_late : '') : 'ยังไม่มีงานเสร็จ') + '</span></span><b>' + '<span style="white-space:nowrap">' + t.hold + ' งาน</span>' + (t.late ? '<br><span class="pill late">เกิน ' + t.late + '</span>' : '') + '</b></div>'; }).join('') + '</div>';
+      b += '<h3>ค่าซ่อม 30 วัน · ' + baht(s.total) + '</h3><div class="card"><p class="sub" style="margin:0 0 6px">ตามสาขา</p>' + bars(s.by_site) + '<p class="sub" style="margin:12px 0 6px">ตามเครื่อง</p>' + bars(s.by_machine) + (s.no_tax ? '<p class="sub">ไม่มีใบกำกับภาษี ' + s.no_tax + ' งาน</p>' : '') + '</div>';
+      if (s.often.length) b += '<h3>เสียบ่อยใน 90 วัน</h3><div class="card">' + s.often.map(function (x) { return '<div class="row"><span>' + esc(x[0]) + '</span><b>' + x[1] + ' ครั้ง</b></div>'; }).join('') + '</div>';
+      b += '<h3>ข้อความ LINE เดือนนี้</h3><div class="card">ใช้ไป ' + Number(s.push.used).toLocaleString('en-US') + ' จาก ' + Number(s.push.quota).toLocaleString('en-US') + (s.push_failed ? '<br>ส่งไม่ถึง ' + s.push_failed + ' ข้อความ' : '') + '</div>';
+      if (s.settings) {
+        var L = { po_limit: 'หัวหน้าช่างอนุมัติได้ไม่เกิน (บาท)', deadline_d: 'อันตราย ต้องเสร็จใน (ชม.)', deadline_n: 'ขายไม่ได้ ต้องเสร็จใน (ชม.)', deadline_s: 'ยังขายได้ ต้องเสร็จใน (ชม.)', esc_l2_min: 'ไม่มีช่างกี่นาที แจ้งหัวหน้าอีกคน', esc_owner_min: 'ไม่มีช่างกี่นาที แจ้งเจ้าของ', work_start: 'เวลาเริ่มงาน (นาฬิกา)', work_end: 'เวลาเลิกงาน (นาฬิกา)', autoclose_h: 'ร้านไม่ตอบกี่ชม. ปิดงานให้' };
+        b += '<h3>ตั้งค่า</h3><div class="card"><label class="chk" style="margin:0" for="away"><input type="checkbox" id="away" data-set="top_away"' + (s.settings.top_away ? ' checked' : '') + '>' + esc(HOME.cfg.top) + ' ไม่อยู่ ให้หัวหน้าช่างอีกคนอนุมัติแทน</label>' + Object.keys(L).map(function (k) { return '<label for="s_' + k + '">' + L[k] + '<input id="s_' + k + '" inputmode="numeric" data-set="' + k + '" value="' + esc(s.settings[k]) + '"></label>'; }).join('') + '<p class="sub">แก้แล้วแตะที่อื่น ระบบบันทึกให้เลย</p></div><h3>เขตของหัวหน้าช่าง</h3><div class="card">' + s.zones.map(function (z) { return '<label for="z_' + z[0] + '">' + esc(z[1]) + '<input id="z_' + z[0] + '" data-zone="' + z[0] + '" value="' + esc(z[2]) + '"></label>'; }).join('') + '<p class="sub">ใส่คำในรหัสสาขา เช่น NONGKI คั่นด้วยจุลภาค ส่วน * คือที่เหลือทั้งหมด</p></div>';
+        var R = { staff: 'พนักงาน', l1: 'ช่าง', l2: 'หัวหน้าช่าง', owner: 'เจ้าของ' }, w = s.people.filter(function (p) { return p[0] === S.person; })[0];
+        b += '<h3>หน้าที่ของแต่ละคน</h3><div class="card"><p class="sub" style="margin:0">' + ['owner', 'l2', 'l1'].map(function (r) { return R[r] + ': ' + esc(s.people.filter(function (p) { return p[2] === r; }).map(function (p) { return p[1]; }).join(', ')); }).join('<br>') + '</p><label for="person">เปลี่ยนหน้าที่ของ<select id="person"><option value="">เลือกคน</option>' + s.people.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === S.person ? ' selected' : '') + '>' + esc(p[1] + ' ' + p[0] + ' ' + p[3]) + '</option>'; }).join('') + '</select></label>' + (w ? '<div class="grid two" style="margin-top:10px">' + Object.keys(R).map(function (r) { return '<button class="tile' + (w[2] === r ? ' on' : '') + '" aria-pressed="' + (w[2] === r) + '" data-a="role" data-v="' + r + '">' + R[r] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+      }
+      return ['📊 ตัวเลขและทีม', b, ''];
+    }
+  };
+
+  // ---------- buttons ----------
+  function go(v, id) { if (id) S.job = +id; if (S.view !== v) scrollTo(0, 0); S.view = v; }
+  function ids(k) { return (S.d[k] || []).map(function (p) { return p.id; }); }
+  function mySite() { var s = HOME.me.site; if (HOME.sites[s]) return s; s = s.replace(/^(TECH|OFC-HK)-/, 'OFC-'); return HOME.sites[s] ? s : ''; }
+  function toSev() {
+    var d = S.d, x = HOME.jobs.filter(function (j) { return open(j) && j.site === d.site && (d.machine ? j.machine === d.machine : d.other && j.what === d.other); })[0];
+    if (x && !d.again) { d.dup = x.id; go('dup'); } else go('sev');
+  }
+  var A = {
+    home: function () { S.d = {}; go('home'); }, refresh: function () { run(); refresh(true); }, close: function () { try { liff.closeWindow(); } catch (e) { history.back(); } },
+    back: function () {
+      var v = S.view; if (v === 'send') return go('sev'); if (v === 'sev' || v === 'dup') return go('form');
+      if (v === 'form' && S.d.town && !S.d.site) { S.d.town = ''; return; } if (v === 'form' && S.d.chg) { S.d.chg = S.d.town = ''; return; }
+      S.d = {}; go(FORMS[v] && v !== 'form' ? 'job' : 'home');
+    },
+    open: function (v) { S.d = {}; go('job', v); loadJob(+v); }, filt: function (v) { S.filt = v; },
+    form: function () { S.d = { site: mySite(), req: uuid() }; go('form'); }, chg: function () { S.d.chg = 1; S.d.town = ''; }, town: function (v) { S.d.town = v; }, site: function (v) { S.d.site = v; S.d.chg = S.d.town = ''; },
+    mach: function (v) { S.d.machine = +v; S.d.other = ''; S.d.kind = ''; toSev(); }, kind: function (v) { S.d.machine = null; S.d.kind = v; S.d.other = v === 'etc' ? '' : KIND[v][1]; toSev(); },
+    again: function () { S.d.again = true; go(S.d.sev ? 'send' : 'sev'); if (S.d.sev) A.report(); }, sev: function (v) { S.d.sev = v; go('send'); },
+    report: function () { var d = S.d; submit('report', { site: d.site, machine: d.machine || null, other: d.other || '', kind: d.kind || '', sev: d.sev, note: d.note || '', again: !!d.again, photos: ids('ph') }, d.ph); },
+    step: function (v) {
+      var p = v.split(':'), id = +p[0]; if (p[1] === 'open') return A.open(id); S.job = id;
+      if (p[1] === 'accept' || p[1] === 'resume' || p[1] === 'confirm') { S.d = {}; return submit(p[1], { job: id }, [], id); }
+      S.d = { req: uuid(), kind: p[2] };
+      if (p[1] === 'fin') { var j = find(id), b = j.bill, old = function (x) { return { id: x, done: true, b64: '' }; }; if (j.approved) S.d.has = 'y'; if (b) Object.assign(S.d, { cost: b.cost, cash: b.no_tax, seller: b.seller, inv: b.invoice_no, reason: b.reason, ph: b.photos.map(old), iph: b.invoice_photos.map(old) }); }
+      go(p[1]);
+    },
+    pick: function (v) { var i = v.indexOf(':'); S.d[v.slice(0, i)] = v.slice(i + 1); }, unphoto: function (v) { var p = v.split(':'); S.d[p[0]].splice(+p[1], 1); },
+    asg: function (v) { submit('assign', { job: S.job, tech: v }, [], S.job); }, asgcon: function () { submit('assign', { job: S.job, con_name: S.d.con, con_phone: S.d.tel || '' }, [], S.job); },
+    approve: function () { submit('approve', { job: S.job, purchase: find(S.job).po.id }, [], S.job); },
+    dowhy: function () { var d = S.d, j = find(S.job); submit(d.kind, { job: S.job, reason: d.why, purchase: j.po && j.po.id }, [], S.job); },
+    dostart: function () { submit('start', { job: S.job, photos: ids('ph') }, S.d.ph, S.job); }, dowait: function () { submit('wait', { job: S.job, reason: S.d.why, until: S.d.until }, [], S.job); },
+    dobuy: function () { submit('buy', { job: S.job, item: S.d.item, amount: num(S.d.amt), photos: ids('ph') }, S.d.ph, S.job); },
+    dofin: function () { var d = S.d, y = d.has === 'y'; submit('finish', { job: S.job, cost: y ? num(d.cost) : 0, no_tax: y && !!d.cash, seller: y ? d.seller || '' : '', invoice_no: y && !d.cash ? d.inv : '', reason: d.reason || '', photos: ids('ph'), invoice_photos: y ? ids('iph') : [] }, (d.ph || []).concat(y && d.iph || []), S.job); },
+    stats: function () { go('stats'); call({ do: 'stats' }).then(function (r) { S.stats = r; if (S.view === 'stats') draw(); }).catch(function () { toast('เน็ตช้า ลองอีกทีนะ'); }); },
+    zoom: function (v) { if (!IMG[v]) return; var b = document.createElement('button'); b.id = 'zoom'; b.setAttribute('aria-label', 'ปิดรูป'); b.style.backgroundImage = 'url(' + IMG[v] + ')'; b.onclick = function () { b.remove(); }; document.body.appendChild(b); b.focus(); },
+    role: function (v) { S.d = {}; submit('role', { emp: S.person, role: v }).then(A.stats); },
+    okmsg: function () { S.msg = ''; }, retry: function () { run(); }
+  };
+
+  function draw() {
+    keepDraft();
+    if (S.stop || !HOME) { $('main').innerHTML = S.stop ? '<div class="card"><p class="empty">' + esc(S.stop) + '</p></div>' : '<div class="spin"></div>'; $('foot').hidden = true; $('back').hidden = true; return; }
+    var r = V[S.view](), top = '';
+    if (HOME.actors) top += '<label class="warn" style="font-weight:600;margin:0 0 10px" for="as">โหมดทดสอบ ดูเป็น<select id="as">' + HOME.actors.map(function (a) { return '<option value="' + a[0] + '"' + (a[0] === HOME.me.emp ? ' selected' : '') + '>' + esc(a[1]) + ' (' + { owner: 'เจ้าของ', l2: 'หัวหน้าช่าง', l1: 'ช่าง', staff: 'พนักงาน' }[a[2]] + ')</option>'; }).join('') + '</select></label>';
+    if (S.msg) top += '<div class="warn">' + esc(S.msg) + '<div class="acts"><button data-a="okmsg">รับทราบ</button></div></div>';
+    var wait = QUEUE.filter(function (q) { return !q.live; }).length; if (wait) top += '<div class="warn">มี ' + wait + ' รายการรอส่ง เน็ตมาแล้วจะส่งให้เอง<div class="acts"><button data-a="retry">ส่งตอนนี้</button></div></div>';
+    $('title').textContent = r[0]; $('back').hidden = S.view === 'home'; $('main').innerHTML = (FORMS[S.view] ? '' : top) + r[1]; foot(r[2]);
+  }
+  function foot(f) { $('foot').hidden = !f; $('foot').firstElementChild.innerHTML = f; }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; document.querySelectorAll('.toast').forEach(function (x) { x.remove(); }); var a = b.dataset.a; A[a](b.dataset.v); if (a !== 'zoom' && a !== 'close') draw(); });
+  document.addEventListener('input', function (e) {
+    var i = e.target, k = i.dataset.k; if (!k) return; S.d[k] = i.type === 'checkbox' ? i.checked : i.value; if (i.type === 'checkbox') return draw();
+    keepDraft(); var r = V[S.view](); foot(r[2]); // Redraw only the button, so the keyboard stays open.
+    var t = document.createElement('div'); t.innerHTML = r[1]; if ($('hint')) $('hint').textContent = t.querySelector('#hint').textContent; if ($('rs') && t.querySelector('#rs')) { $('rs').hidden = t.querySelector('#rs').hidden; $('rs').querySelector('label').firstChild.data = t.querySelector('#rs label').firstChild.data; }
+  });
+  document.addEventListener('change', function (e) {
+    var i = e.target;
+    if (i.id === 'as') { as = i.value === HOME.real ? '' : i.value; keep('as', as); JOB = {}; S.d = {}; S.view = 'home'; S.stats = null; refresh(true); return; }
+    if (i.type === 'date') return draw();
+    if (i.id === 'person') { S.person = i.value; return draw(); }
+    if (i.dataset.zone) { S.d = {}; submit('set', { key: 'zone', emp: i.dataset.zone, value: i.value }).then(A.stats); return; }
+    if (i.dataset.set) { var v = i.type === 'checkbox' ? i.checked : num(i.value); S.d = {}; submit('set', { key: i.dataset.set, value: v }).then(A.stats); return; }
+    var k = i.dataset.photo; if (!k || !i.files[0]) return;
+    var d = S.d; busy(1);
+    shrink(i.files[0]).then(function (b64) { var p = { id: uuid(), b64: b64 }; (d[k] = d[k] || []).push(p); sendPhoto(p).then(function () {}, function () {}).then(function () { if (S.d === d && !sending) { var s = document.querySelector('[data-st="' + p.id + '"]'); if (s) p.done ? s.remove() : s.textContent = 'รอส่ง'; keepDraft(); } }); draw(); }, function () { toast('รูปนี้เปิดไม่ได้ ถ่ายใหม่นะ'); }).then(function () { busy(-1); });
+  });
+
+  // ---------- start: show the saved screen first, then the fresh one ----------
+  function askedJob() { var m = /[?&]job=(\d+)/.exec(location.search) || /[?&]job=(\d+)/.exec(decodeURIComponent((/[?&]liff\.state=([^&]*)/.exec(location.search) || [])[1] || '')); return m ? +m[1] : 0; }
+  as = keep('as') || '';
+  try { var c = JSON.parse(keep('home')); if (c && c.as === as) HOME = c.h; } catch (e) {}
+  var want = askedJob(); if (want) go('job', want);
+  draw();
+  Promise.all([kv('queue'), kv('draft')]).then(function (r) {
+    QUEUE = (r[0] || []).concat(QUEUE).map(function (q) { q.live = false; return q; });
+    var d = r[1]; if (d && !want && !QUEUE.some(function (q) { return q.req === d.d.req; }) && d.as === as && HOME && Date.now() - d.at < 30 * 6e4 && (!d.job || d.view === 'form' || find(d.job))) { S.view = d.view; S.job = d.job; S.d = d.d; }
+    draw();
+  }).then(function () {
+    var n = 0; return new Promise(function (ok) { (function w() { if (window.liff) ok(); else if (n++ < 600) setTimeout(w, 50); else { S.stop = 'ต่อเน็ตไม่ได้ กดโหลดใหม่ด้านบนอีกทีนะ'; draw(); } })(); });
+  }).then(function () { return liff.init({ liffId: CFG.liff }); }).then(function () {
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
+    var j = askedJob(); if (j && !want) { S.d = {}; go('job', j); }
+    readyOk(); return refresh().then(run);
+  }).catch(function (e) { console.error(e); if (!HOME) S.stop = 'เปิดไม่ได้ ปิดแล้วเปิดใหม่จาก LINE นะ'; else S.off = true; draw(); });
+})();
+</script></body></html>
